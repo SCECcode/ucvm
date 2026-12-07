@@ -25,6 +25,7 @@ int isLittleEndian()
 int fileExists(const char *file)
 {
   struct stat st;
+  if(file == NULL) return (0);
 
   if (stat(file, &st) == 0) {
     return(1);
