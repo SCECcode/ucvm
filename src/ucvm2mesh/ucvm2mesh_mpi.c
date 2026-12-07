@@ -46,9 +46,9 @@ void usage(char *arg)
   printf("\tx_spacing: (optional) grid x_spacing\n");
   printf("\ty_spacing: (optional) grid y_spacing\n");
   printf("\tz_spacing: (optional) grid z_spacing\n");
-  printf("\tx_file: (optional) x list file\n");
-  printf("\ty_file: (optional) y list file\n");
-  printf("\tz_file: (optional) z list file\n");
+  printf("\tx_file: (optional) user supplied x list file\n");
+  printf("\ty_file: (optional) user supplied y list file\n");
+  printf("\tz_file: (optional) user supplied z list file\n");
   printf("\tvs_floor: (optional) interp vs floor\n");
   printf("\tvp_floor: (optional) interp vp floor\n");
   printf("\tdensity_floor: (optional) interp density floor\n");
@@ -65,8 +65,8 @@ void usage(char *arg)
   printf("\tpz: number of procs along z-axis\n");
   printf("\tvp_min: vp minimum (m/s), enforced on vs_min conditions\n");
   printf("\tvs_min: vs minimum (m/s)\n");
-  printf("\tmeshfile: path and basename to output mesh files\n");
-  printf("\tgridfile: path and filename to output grid filesfiles\n");
+  printf("\tmeshfile: path and basename to output mesh file\n");
+  printf("\tgridfile: path and basemane to output grid file\n");
   printf("\tmeshtype: mesh format: IJK-12, IJK-20, IJK-32, or SORD\n");
   printf("\tscratch: path to scratch space\n\n");
 
@@ -451,7 +451,7 @@ int main(int argc, char **argv)
       strcpy(cfg.gridfile,gridfile);
       printf("Grid generation complete - user supplied gridfile (%s)\n",gridfile);
       } else { // compose the grid from the lat/lon list and that is it
-        if( strcmp(cfg.x_file,"")!=0 && strcmp(cfg.y_file,"")!=0 ) {
+        if( fileExists(cfg.x_file) && fileExists(cfg.y_file) ) {
           if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
             fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
           }

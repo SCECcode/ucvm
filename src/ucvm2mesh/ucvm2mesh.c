@@ -44,9 +44,9 @@ void usage(char *arg)
   printf("\tx_spacing: (optional) grid x_spacing\n");
   printf("\ty_spacing: (optional) grid y_spacing\n");
   printf("\tz_spacing: (optional) grid z_spacing\n");
-  printf("\tx_file: (optional) x list file\n");
-  printf("\ty_file: (optional) y list file\n");
-  printf("\tz_file: (optional) z list file\n");
+  printf("\tx_file: (optional) user supplied x list file\n");
+  printf("\ty_file: (optional) user supplied y list file\n");
+  printf("\tz_file: (optional) user supplied z list file\n");
   printf("\tmin_zrange: (optional) interp min zrange\n");
   printf("\tmax_zrange: (optional) interp max zrange\n");
   printf("\tvs_floor: (optional) interp vs floor\n");
@@ -65,8 +65,8 @@ void usage(char *arg)
   printf("\tpz: number of procs along z-axis\n");
   printf("\tvp_min: vp minimum (m/s), enforced on vs_min conditions\n");
   printf("\tvs_min: vs minimum (m/s)\n");
-  printf("\tmeshfile: path and basename to output mesh files\n");
-  printf("\tgridfile: path and filename to output grid files\n");
+  printf("\tmeshfile: path and basename to output mesh file\n");
+  printf("\tgridfile: path and basename to output grid file\n");
   printf("\tmeshtype: mesh format: IJK-12, IJK-20, IJK-32, or SORD\n");
   printf("\tscratch: path to scratch space\n\n");
 
