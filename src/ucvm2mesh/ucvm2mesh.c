@@ -405,41 +405,48 @@ int main(int argc, char **argv)
   /* Delete output mesh file if present */
   deleteFile(cfg.meshfile);
 
-// XXX TODO: if user supplied a x_list and y_list, needs to use that
-  if (strcmp(gridfile, "") !=0) {
+  if (strcmp(gridfile, "") !=0) { //use user supplied grid file
     strcpy(cfg.gridfile,gridfile);
+    printf("Grid generation complete - user supplied gridfile (%s)\n",gridfile);
     } else {
-if(1) {
-      deleteFile(cfg.gridfile);
-
-    /* Generate the 2D grid */
-      printf("Generating 2D grid\n");
-      sprintf(iproj.proj, "%s", UCVM_PROJ_GEO);
-      sprintf(oproj.proj, "%s", cfg.proj);
-      trans.rotate = cfg.rot;
-      for (i = 0; i < 3; i++) {
-        trans.origin[i] = cfg.origin.coord[i];
-        trans.translate[i] = 0.0;
+       // compose the grid from the lat/lon list and that is it
+      if( strcmp(cfg.x_list,"")!=0 && strcmp(cfg.y_list,"")!=0 ) { 
+    
+        if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_list, cfg.y_list) != UCVM_CODE_SUCCESS) {
+          fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
+        }
+        printf("Grid generation complete - user supplied x y lists");
+        } else {
+          deleteFile(cfg.gridfile);
+    
+        /* Generate the 2D grid */
+          printf("Generating 2D grid\n");
+          sprintf(iproj.proj, "%s", UCVM_PROJ_GEO);
+          sprintf(oproj.proj, "%s", cfg.proj);
+          trans.rotate = cfg.rot;
+          for (i = 0; i < 3; i++) {
+            trans.origin[i] = cfg.origin.coord[i];
+            trans.translate[i] = 0.0;
+          }
+          trans.gtype = cfg.gridtype;
+          
+          if (ucvm_grid_gen_file(&iproj, &trans, &oproj, &(cfg.dims), 
+			     cfg.spacing, cfg.gridfile) != UCVM_CODE_SUCCESS) {
+            fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
+            return(1);
+          }
+    
+        /* Convert grid from Proj.4 projection to latlong */
+          printf("Converting grid to latlong\n");
+          fflush(stdout);
+          slice_size = (size_t)cfg.dims.dim[0] * (size_t)cfg.dims.dim[1];
+          if (ucvm_grid_convert_file(&oproj, &iproj, slice_size, 
+			           cfg.gridfile) != UCVM_CODE_SUCCESS) {
+            fprintf(stderr, "Failed to convert gridfile %s\n", cfg.gridfile);
+            return(1);
+          }
+          printf("Grid generation complete\n");
       }
-      trans.gtype = cfg.gridtype;
-      
-      if (ucvm_grid_gen_file(&iproj, &trans, &oproj, &(cfg.dims), 
-			 cfg.spacing, cfg.gridfile) != UCVM_CODE_SUCCESS) {
-        fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
-        return(1);
-      }
-
-    /* Convert grid from Proj.4 projection to latlong */
-      printf("Converting grid to latlong\n");
-      fflush(stdout);
-      slice_size = (size_t)cfg.dims.dim[0] * (size_t)cfg.dims.dim[1];
-      if (ucvm_grid_convert_file(&oproj, &iproj, slice_size, 
-			       cfg.gridfile) != UCVM_CODE_SUCCESS) {
-        fprintf(stderr, "Failed to convert gridfile %s\n", cfg.gridfile);
-        return(1);
-      }
-      printf("Grid generation complete\n");
-} // skip grid generation
   }
 
   /* Perform extractions */
