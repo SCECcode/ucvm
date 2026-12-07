@@ -410,9 +410,9 @@ int main(int argc, char **argv)
     printf("Grid generation complete - user supplied gridfile (%s)\n",gridfile);
     } else {
        // compose the grid from the lat/lon list and that is it
-      if( strcmp(cfg.x_list,"")!=0 && strcmp(cfg.y_list,"")!=0 ) { 
+      if( strcmp(cfg.x_file,"")!=0 && strcmp(cfg.y_file,"")!=0 ) { 
     
-        if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_list, cfg.y_list) != UCVM_CODE_SUCCESS) {
+        if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
           fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
         }
         printf("Grid generation complete - user supplied x y lists");
