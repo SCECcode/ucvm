@@ -409,6 +409,7 @@ int main(int argc, char **argv)
   if (strcmp(gridfile, "") !=0) {
     strcpy(cfg.gridfile,gridfile);
     } else {
+if(1) {
       deleteFile(cfg.gridfile);
 
     /* Generate the 2D grid */
@@ -438,6 +439,7 @@ int main(int argc, char **argv)
         return(1);
       }
       printf("Grid generation complete\n");
+} // skip grid generation
   }
 
   /* Perform extractions */

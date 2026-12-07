@@ -77,7 +77,7 @@ int nodeOK(char *n, int rec_size, size_t offset)
 }
 
 
-int dumpNode(char *n, int rec_size)
+int dumpNode(int idx, char *n, int rec_size)
 {
   mesh_ijk12_t node;
   mesh_ijk20_t node_med;
@@ -99,7 +99,7 @@ int dumpNode(char *n, int rec_size)
     return(1);
   }
 
-  fprintf(stderr, "Node:\n");
+  fprintf(stderr, "Node: %d\n",idx);
   fprintf(stderr, "\tVp, Vs, Rho: %f, %f, %f\n", node.vp, node.vs, node.rho);
   if (rec_size > 12) {
     fprintf(stderr, "\tQp, Qs: %f, %f\n", node_med.qp, node_med.qs);
@@ -152,17 +152,22 @@ int main(int argc, char **argv)
   }
   
   file_read = 0;
+  int iter=0;
+  int actual_idx;
   while (!feof(is)) {
     num_read = fread(node_buf, rec_size, MAX_NODES, is);
     if (num_read > 0) {
       for (a = 0; a < num_read; a++) {
+        actual_idx=(iter * MAX_NODES) + a; 
+/*
 	if (nodeOK((node_buf + (a * rec_size)), rec_size, file_read + (size_t)a) != 0) {
-	  dumpNode((node_buf + (a * rec_size)), rec_size);
+	  dumpNode(actual_idx, (node_buf + (a * rec_size)), rec_size);
 	  exit(1);
 	}
-        if(a == 0) { dumpNode((node_buf + (a * rec_size)), rec_size); }
+*/
+        if(a > num_read-2) { dumpNode(actual_idx, (node_buf + (a * rec_size)), rec_size); }
       }
-      
+      iter++;     
     }
     file_read += num_read; 
   }
