@@ -31,12 +31,13 @@ FILE *stderrfp=NULL;
 /* Display usage information */
 void usage(char *arg)
 {
-  printf("Usage: %s [-h] [-o dir] -f configfile\n\n", arg);
+  printf("Usage: %s [-h] [-o dir] -f configfile [-g gridfile] \n\n", arg);
 
   printf("where:\n");
   printf("\t-h: help message\n");
   printf("\t-o: final stage out directory for mesh files\n");
   printf("\t-f: config file containing mesh params\n\n");
+  printf("\t-g: pre-existing grid file\n\n");
   printf("Config file format:\n");
   printf("\tucvmlist: comma-delimited list of CVMs to query (as supported by UCVM)\n");
   printf("\tucvmconf: UCVM API config file\n");
@@ -389,7 +390,7 @@ int main(int argc, char **argv)
   /* Options */
   int opt;
   char configfile[UCVM_MAX_PATH_LEN], stageoutdir[UCVM_MAX_PATH_LEN];
-
+  char gridfile[UCVM_MAX_PATH_LEN];
 
   /* Init MPI */
   mpi_init(&argc, &argv, &nproc, &myid, procname, &pnlen);
@@ -415,6 +416,9 @@ int main(int argc, char **argv)
     case 'h':
       usage(argv[0]);
       exit(0);
+      break;
+    case 'g':
+      strcpy(gridfile, optarg);
       break;
     default: /* '?' */
       fprintf(stderr, "[%d] Unrecognized option %c\n", myid, opt);
