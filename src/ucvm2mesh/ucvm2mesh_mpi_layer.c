@@ -357,7 +357,7 @@ int main(int argc, char **argv)
     //deleteFile(cfg.gridfile);
 
     if(!fileExists(cfg.gridfile)) {
-      if( fileExists(strcmp(cfg.x_file) && fileExists(cfg.y_file) ) {
+      if( fileExists(cfg.x_file) && fileExists(cfg.y_file) ) {
         if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
           fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
         }
