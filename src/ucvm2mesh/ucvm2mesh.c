@@ -415,7 +415,7 @@ int main(int argc, char **argv)
         if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
           fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
         }
-        printf("Grid generation complete - user supplied x y lists");
+        printf("Grid generation complete - user supplied x y lists\n");
         } else {
           deleteFile(cfg.gridfile);
     
