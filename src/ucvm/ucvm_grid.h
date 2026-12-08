@@ -38,6 +38,11 @@ int ucvm_grid_gen_file(ucvm_projdef_t *iproj, ucvm_trans_t *trans,
 		       ucvm_dim_t *dims, double spacing, 
 		       const char *filename);
 
+/* Generate grid from latlon lists and dimensions */
+int ucvm_grid_gen_file_with_lists( ucvm_dim_t *dims, 
+                       const char *xfilename, 
+                       const char *yfilename,
+                       const char *filename);
 
 /* Convert point list from one projection to another */
 int ucvm_grid_convert(ucvm_projdef_t *iproj, 

@@ -31,12 +31,13 @@ FILE *stderrfp=NULL;
 /* Display usage information */
 void usage(char *arg)
 {
-  printf("Usage: %s [-h] [-o dir] -f configfile\n\n", arg);
+  printf("Usage: %s [-h] [-o dir] -f configfile [-g gridfile] \n\n", arg);
 
   printf("where:\n");
   printf("\t-h: help message\n");
   printf("\t-o: final stage out directory for mesh files\n");
   printf("\t-f: config file containing mesh params\n\n");
+  printf("\t-g: pre-existing grid file\n\n");
   printf("Config file format:\n");
   printf("\tucvmlist: comma-delimited list of CVMs to query (as supported by UCVM)\n");
   printf("\tucvmconf: UCVM API config file\n");
@@ -46,9 +47,9 @@ void usage(char *arg)
   printf("\tx_spacing: (optional) grid x_spacing\n");
   printf("\ty_spacing: (optional) grid y_spacing\n");
   printf("\tz_spacing: (optional) grid z_spacing\n");
-  printf("\tx_file: (optional) x list file\n");
-  printf("\ty_file: (optional) y list file\n");
-  printf("\tz_file: (optional) z list file\n");
+  printf("\tx_file: (optional) user supplied x list file\n");
+  printf("\ty_file: (optional) user supplied y list file\n");
+  printf("\tz_file: (optional) user supplied z list file\n");
   printf("\tvs_floor: (optional) interp vs floor\n");
   printf("\tvp_floor: (optional) interp vp floor\n");
   printf("\tdensity_floor: (optional) interp density floor\n");
@@ -65,8 +66,8 @@ void usage(char *arg)
   printf("\tpz: number of procs along z-axis\n");
   printf("\tvp_min: vp minimum (m/s), enforced on vs_min conditions\n");
   printf("\tvs_min: vs minimum (m/s)\n");
-  printf("\tmeshfile: path and basename to output mesh files\n");
-  printf("\tgridfile: path and filename to output grid filesfiles\n");
+  printf("\tmeshfile: path and basename to output mesh file\n");
+  printf("\tgridfile: path and basemane to output grid file\n");
   printf("\tmeshtype: mesh format: IJK-12, IJK-20, IJK-32, or SORD\n");
   printf("\tscratch: path to scratch space\n\n");
 
@@ -389,7 +390,7 @@ int main(int argc, char **argv)
   /* Options */
   int opt;
   char configfile[UCVM_MAX_PATH_LEN], stageoutdir[UCVM_MAX_PATH_LEN];
-
+  char gridfile[UCVM_MAX_PATH_LEN];
 
   /* Init MPI */
   mpi_init(&argc, &argv, &nproc, &myid, procname, &pnlen);
@@ -404,7 +405,8 @@ int main(int argc, char **argv)
   /* Parse options */
   strcpy(stageoutdir, "");
   strcpy(configfile, "");
-  while ((opt = getopt(argc, argv, "o:hf:")) != -1) {
+  strcpy(gridfile, "");
+  while ((opt = getopt(argc, argv, "o:hf:g:")) != -1) {
     switch (opt) {
     case 'o':
       strcpy(stageoutdir, optarg);
@@ -415,6 +417,9 @@ int main(int argc, char **argv)
     case 'h':
       usage(argv[0]);
       exit(0);
+      break;
+    case 'g':
+      strcpy(gridfile, optarg);
       break;
     default: /* '?' */
       fprintf(stderr, "[%d] Unrecognized option %c\n", myid, opt);
@@ -446,40 +451,50 @@ int main(int argc, char **argv)
     
     /* Delete output mesh file if present */
     deleteFile(cfg.meshfile);
-    deleteFile(cfg.gridfile);
 
-// XXX TODO: eventually need add case for accepting user supplied grid and
-// skip the grid generation call
+    if (strcmp(gridfile, "") !=0) { //use user supplied grid file
+      strcpy(cfg.gridfile,gridfile);
+      printf("Grid generation complete - user supplied gridfile (%s)\n",gridfile);
+      } else { // compose the grid from the lat/lon list and that is it
+        if( fileExists(cfg.x_file) && fileExists(cfg.y_file) ) {
+          if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
+            fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
+          }
+          printf("Grid generation complete - user supplied x y lists");
+          } else {
 
-    /* Generate the 2D grid */
-    sprintf(iproj.proj, "%s", UCVM_PROJ_GEO);
-    sprintf(oproj.proj, "%s", cfg.proj);
-    trans.rotate = cfg.rot;
-    for (i = 0; i < 3; i++) {
-      trans.origin[i] = cfg.origin.coord[i];
-      trans.translate[i] = 0.0;
-    }
-    trans.gtype = cfg.gridtype;
+            deleteFile(cfg.gridfile);
+            /* Generate the 2D grid */
+            sprintf(iproj.proj, "%s", UCVM_PROJ_GEO);
+            sprintf(oproj.proj, "%s", cfg.proj);
+            trans.rotate = cfg.rot;
+            for (i = 0; i < 3; i++) {
+              trans.origin[i] = cfg.origin.coord[i];
+              trans.translate[i] = 0.0;
+            }
+            trans.gtype = cfg.gridtype;
+              
+            if (ucvm_grid_gen_file(&iproj, &trans, &oproj, &(cfg.dims), 
+			             cfg.spacing, cfg.gridfile) != UCVM_CODE_SUCCESS) {
+              fprintf(stderr, "[%d] Failed to create gridfile %s\n", 
+	                myid, cfg.gridfile);
+              return(1);
+            }
     
-    if (ucvm_grid_gen_file(&iproj, &trans, &oproj, &(cfg.dims), 
-			   cfg.spacing, cfg.gridfile) != UCVM_CODE_SUCCESS) {
-      fprintf(stderr, "[%d] Failed to create gridfile %s\n", 
-	      myid, cfg.gridfile);
-      return(1);
-    }
+            /* Convert grid from Proj.4 projection to latlong */
+            printf("[%d] Converting grid to latlong\n", myid);
+            fflush(stdout);
+            slice_size = (size_t)cfg.dims.dim[0] * (size_t)cfg.dims.dim[1];
+            if (ucvm_grid_convert_file(&oproj, &iproj, slice_size, 
+			                 cfg.gridfile) != UCVM_CODE_SUCCESS) {
+              fprintf(stderr, "[%d] Failed to convert gridfile %s\n", 
+	              myid, cfg.gridfile);
+              return(1);
+            }
+            printf("[%d] Grid generation complete\n", myid);
 
-    /* Convert grid from Proj.4 projection to latlong */
-    printf("[%d] Converting grid to latlong\n", myid);
-    fflush(stdout);
-    slice_size = (size_t)cfg.dims.dim[0] * (size_t)cfg.dims.dim[1];
-    if (ucvm_grid_convert_file(&oproj, &iproj, slice_size, 
-			       cfg.gridfile) != UCVM_CODE_SUCCESS) {
-      fprintf(stderr, "[%d] Failed to convert gridfile %s\n", 
-	      myid, cfg.gridfile);
-      return(1);
+        }
     }
-
-    printf("[%d] Grid generation complete\n", myid);
 
     int dimx=cfg.dims.dim[0];
     int dimy=cfg.dims.dim[1];

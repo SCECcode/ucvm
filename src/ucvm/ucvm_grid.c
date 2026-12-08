@@ -343,6 +343,88 @@ ucvm_grid_gen_file(ucvm_projdef_t *iproj,
                                   dims, spacing, NULL, filename));
 }
 
+int ucvm_grid_gen_file_with_lists(ucvm_dim_t *dims,
+                      const char *xfilename,
+                      const char *yfilename,
+                      const char *filename) {
+    FILE *xfp, *yfp, *ofp;
+    int i,j,c;
+    double x,y,z,val;
+    char line[UCVM_MAX_LINE_LEN];
+    ucvm_point_t pbuf[UCVM_GRID_MAX_POINTS];
+// dims dims_xyz
+    double *xlist = (double *) malloc( dims->dim[0] * sizeof(double)); //lon
+    double *ylist = (double *) malloc( dims->dim[1] * sizeof(double)); //lat
+
+    if ((filename == NULL) && (xfilename == NULL) && (yfilename == NULL)) {
+      return (UCVM_CODE_ERROR);
+      } else {
+// compose xlist
+        c=0;
+        xfp = fopen(xfilename, "r");
+        if (xfp == NULL) {
+            fprintf(stderr, "Failed to open %s\n", xfilename);
+            return (UCVM_CODE_ERROR);
+        }
+        while (fgets(line, UCVM_MAX_LINE_LEN, xfp) != NULL) {
+          if(line[0]=='#') continue; // a comment line
+          if(sscanf(line,"%lf", &val) == 1) {
+            xlist[c]=val;
+            c++;
+          }
+        }
+        fclose(xfp);
+        c=0;
+        yfp = fopen(yfilename, "r");
+        if (yfp == NULL) {
+            fprintf(stderr, "Failed to open %s\n", yfilename);
+            return (UCVM_CODE_ERROR);
+        }
+        while (fgets(line, UCVM_MAX_LINE_LEN, yfp) != NULL) {
+          if(line[0]=='#') continue; // a comment line
+          if(sscanf(line,"%lf", &val) == 1) {
+            ylist[c]=val;
+            c++;
+          }
+        }
+        fclose(yfp);
+
+        ofp = fopen(filename, "wb");
+        if (ofp == NULL) {
+            fprintf(stderr, "Failed to open gridfile %s\n", filename);
+            return (UCVM_CODE_ERROR);
+        }
+
+        c = 0;
+        for (j = 0; j < dims->dim[1]; j++) {
+            for (i = 0; i < dims->dim[0]; i++) {
+                x = xlist[i];
+                y = ylist[j];
+                z = 0.0;
+
+                pbuf[c].coord[0] = x;
+                pbuf[c].coord[1] = y;
+                pbuf[c].coord[2] = z;
+                c++;
+
+                if (c == UCVM_GRID_MAX_POINTS) {
+                    fwrite(pbuf, sizeof(ucvm_point_t), c, ofp);
+                    c = 0;
+                }
+            }
+        }
+
+        if (c > 0) {
+            fwrite(pbuf, sizeof(ucvm_point_t), c, ofp);
+        }
+
+        /* Close file */
+        fclose(ofp);
+        free(xlist);
+        free(ylist);
+    }
+    return (UCVM_CODE_SUCCESS);
+}
 
 /* Convert point list from one projection to another */
 int
