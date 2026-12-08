@@ -405,7 +405,8 @@ int main(int argc, char **argv)
   /* Parse options */
   strcpy(stageoutdir, "");
   strcpy(configfile, "");
-  while ((opt = getopt(argc, argv, "o:hf:")) != -1) {
+  strcpy(gridfile, "");
+  while ((opt = getopt(argc, argv, "o:hf:g:")) != -1) {
     switch (opt) {
     case 'o':
       strcpy(stageoutdir, optarg);
