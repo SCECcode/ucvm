@@ -556,17 +556,17 @@ int main(int argc, char **argv)
     fclose(mesh_yfp);
     snprintf(fname,sizeof(fname),"%s_zlist_mpi",cfg.meshfile);
     FILE *mesh_zfp = fopen(fname, "w+");
-    if(!cfg.user_z) {
-      double z;
-      for(int k=0; k<dimz; k++) {
+    double z;
+    for(int k=0; k<dimz; k++) {
+      if(!cfg.user_z) { // if not set 
         if(cfg.querymode == UCVM_COORD_GEO_DEPTH) {
           z = cfg.origin.coord[2] + (k * cfg.z_spacing);
           } else {
             z = cfg.origin.coord[2] - (k * cfg.z_spacing);
-        }
+         }
         cfg.z_list[k]=z;
-        fprintf(mesh_zfp, "%lf\n", cfg.z_list[k]);
-      }
+      }  
+      fprintf(mesh_zfp, "%lf\n", cfg.z_list[k]);
     }
     fclose(mesh_zfp);
 
