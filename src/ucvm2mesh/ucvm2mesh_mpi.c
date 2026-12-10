@@ -389,8 +389,10 @@ int main(int argc, char **argv)
 
   /* Options */
   int opt;
+  int use_user_grid=0;
   char configfile[UCVM_MAX_PATH_LEN], stageoutdir[UCVM_MAX_PATH_LEN];
   char gridfile[UCVM_MAX_PATH_LEN];
+
 
   /* Init MPI */
   mpi_init(&argc, &argv, &nproc, &myid, procname, &pnlen);
@@ -405,8 +407,7 @@ int main(int argc, char **argv)
   /* Parse options */
   strcpy(stageoutdir, "");
   strcpy(configfile, "");
-  strcpy(gridfile, "");
-  while ((opt = getopt(argc, argv, "o:hf:g:")) != -1) {
+  while ((opt = getopt(argc, argv, "o:hf:g")) != -1) {
     switch (opt) {
     case 'o':
       strcpy(stageoutdir, optarg);
@@ -419,7 +420,7 @@ int main(int argc, char **argv)
       exit(0);
       break;
     case 'g':
-      strcpy(gridfile, optarg);
+      use_user_grid=1;
       break;
     default: /* '?' */
       fprintf(stderr, "[%d] Unrecognized option %c\n", myid, opt);
@@ -452,13 +453,13 @@ int main(int argc, char **argv)
     /* Delete output mesh file if present */
     deleteFile(cfg.meshfile);
 
-    if (strcmp(gridfile, "") !=0) { //use user supplied grid file
-      strcpy(cfg.gridfile,gridfile);
-      printf("Grid generation complete - user supplied gridfile (%s)\n",gridfile);
+    if (use_user_grid) { //use user supplied grid file
+      printf("Grid generation complete - user supplied gridfile (%s)\n",cfg.gridfile);
       } else { // compose the grid from the lat/lon list and that is it
         if( fileExists(cfg.x_file) && fileExists(cfg.y_file) ) {
           if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
             fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
+            return(1);
           }
           printf("Grid generation complete - user supplied x y lists");
           } else {
