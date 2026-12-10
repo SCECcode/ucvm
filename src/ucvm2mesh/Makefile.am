@@ -1,6 +1,6 @@
 # Autoconf/Automake binaries and headers
 
-bin_PROGRAMS = ucvm2mesh mesh_strip_ijk mesh_op mesh_check mesh_translate grid4corners latlon2utm
+bin_PROGRAMS = ucvm2mesh mesh_strip_ijk mesh_op mesh_check mesh_translate grid4corners latlon2utm latlon2grid
 
 if UCVM_HAVE_MPI
 bin_PROGRAMS += ucvm2mesh_mpi ucvm2mesh_mpi_layer
@@ -77,6 +77,9 @@ grid4corners: grid4corners.o
 	$(CC) -o $@ $^ $(AM_LDFLAGS)
 
 latlon2utm: latlon2utm.o
+	$(CC) -o $@ $^ $(AM_LDFLAGS) ${PROJ_LDFLAGS}
+
+latlon2grid: latlon2grid.o
 	$(CC) -o $@ $^ $(AM_LDFLAGS) ${PROJ_LDFLAGS}
 
 
