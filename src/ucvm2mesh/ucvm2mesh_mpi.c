@@ -391,8 +391,6 @@ int main(int argc, char **argv)
   int opt;
   int use_user_grid=0;
   char configfile[UCVM_MAX_PATH_LEN], stageoutdir[UCVM_MAX_PATH_LEN];
-  char gridfile[UCVM_MAX_PATH_LEN];
-
 
   /* Init MPI */
   mpi_init(&argc, &argv, &nproc, &myid, procname, &pnlen);
