@@ -16,7 +16,7 @@
 #include "um_dtypes.h"
 #include "um_mesh.h"
 
-int get_spacing_list(char *fname, double **target);
+int get_user_list(char *fname, double **target);
 
 /* Read config file*/
 int read_config(int myid, int nproc, const char *cfgfile, mesh_config_t *cfg, int old_style) {
@@ -412,8 +412,7 @@ int read_config(int myid, int nproc, const char *cfgfile, mesh_config_t *cfg, in
     cfg->ucvm_floor[1] = cfg->vp_floor; 
     cfg->ucvm_floor[2] = cfg->density_floor; 
 
-/* compose x_list, y_list, z_list */
-    int rc=get_spacing_list(cfg->x_file, &cfg->x_list);
+    int rc=get_user_list(cfg->x_file, &cfg->x_list);
     if(rc != UCVM_CODE_ERROR && rc > 0) { // user supplied a xlist
        cfg->x_list_num=rc;
        cfg->user_x=1;
@@ -421,7 +420,7 @@ int read_config(int myid, int nproc, const char *cfgfile, mesh_config_t *cfg, in
           cfg->x_list=(double *) malloc(cfg->dims.dim[0] * sizeof(double));  
           cfg->x_list_num=cfg->dims.dim[0];
     }
-    rc=get_spacing_list(cfg->y_file, &cfg->y_list);
+    rc=get_user_list(cfg->y_file, &cfg->y_list);
     if(rc != UCVM_CODE_ERROR && rc > 0) { // user supplied a ylist
        cfg->y_list_num=rc;
        cfg->user_y=1;
@@ -429,13 +428,14 @@ int read_config(int myid, int nproc, const char *cfgfile, mesh_config_t *cfg, in
           cfg->y_list=(double *) malloc(cfg->dims.dim[1] * sizeof(double));  
           cfg->y_list_num=cfg->dims.dim[1];
     }
-    rc=get_spacing_list(cfg->z_file, &cfg->z_list);
+
+    rc=get_user_list(cfg->z_file, &cfg->z_list);
     if(rc != UCVM_CODE_ERROR && rc > 0) { // user supplied a zlist
-       cfg->z_list_num=rc;
-       cfg->user_z=1;
-       } else { // malloc the space needed but set later on 
-          cfg->z_list=(double *) malloc(cfg->dims.dim[2] * sizeof(double));  
-          cfg->z_list_num=cfg->dims.dim[2];
+      cfg->z_list_num=rc;
+      cfg->user_z=1;
+      } else { // malloc the space needed but set later on 
+        cfg->z_list=(double *) malloc(cfg->dims.dim[2] * sizeof(double));  
+        cfg->z_list_num=cfg->dims.dim[2];
     }
 
     /* if no z_spacing default to spacing */
@@ -678,8 +678,8 @@ int get_nlayer(mesh_config_t *cfg) {
   return t;
 }
 
-/* extract user supplied spacing list */
-int get_spacing_list(char *fname, double **rlist) {
+/* extract user supplied spacing list*/
+int get_user_list(char *fname, double **rlist) {
   if (fname == NULL || fname[0] == '\0') {
     return 0;
   }

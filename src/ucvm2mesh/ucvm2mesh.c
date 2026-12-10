@@ -30,11 +30,11 @@ FILE *stderrfp=NULL;
 /* Display usage information */
 void usage(char *arg)
 {
-  printf("Usage: %s [-h] -f configfile [-g gridfile] \n\n",arg);
+  printf("Usage: %s [-h] -f configfile [-g] \n\n",arg);
   printf("where:\n");
   printf("\t-h: help message\n");
   printf("\t-f: config file containing mesh params\n\n");
-  printf("\t-g: pre-existing grid file\n\n");
+  printf("\t-g: to use user supplied gridfile (in config file)\n\n");
   printf("Config file format:\n");
   printf("\tucvmlist: comma-delimited list of CVMs to query (as supported by UCVM)\n");
   printf("\tucvmconf: UCVM API config file\n");
@@ -66,7 +66,7 @@ void usage(char *arg)
   printf("\tvp_min: vp minimum (m/s), enforced on vs_min conditions\n");
   printf("\tvs_min: vs minimum (m/s)\n");
   printf("\tmeshfile: path and basename to output mesh file\n");
-  printf("\tgridfile: path and basename to output grid file\n");
+  printf("\tgridfile: path and basename to input/output grid file\n");
   printf("\tmeshtype: mesh format: IJK-12, IJK-20, IJK-32, or SORD\n");
   printf("\tscratch: path to scratch space\n\n");
 
@@ -362,8 +362,8 @@ int main(int argc, char **argv)
 
   /* Options */
   int opt;
+  int use_user_grid=0; 
   char configfile[UCVM_MAX_PATH_LEN];
-  char gridfile[UCVM_MAX_PATH_LEN];
 
   if(ucvm2mesh_debug || ucvm2mesh_debug_detail) {
     stderrfp = fopen("ucvm2mesh_debug.log", "w+");
@@ -371,14 +371,13 @@ int main(int argc, char **argv)
 
   /* Parse options */
   strcpy(configfile, "");
-  strcpy(gridfile, "");
-  while ((opt = getopt(argc, argv, "hf:g:")) != -1) {
+  while ((opt = getopt(argc, argv, "hf:g")) != -1) {
     switch (opt) {
     case 'f':
       strcpy(configfile, optarg);
       break;
     case 'g':
-      strcpy(gridfile, optarg);
+      use_user_grid=1;
       break;
     case 'h':
       usage(argv[0]);
@@ -405,15 +404,15 @@ int main(int argc, char **argv)
   /* Delete output mesh file if present */
   deleteFile(cfg.meshfile);
 
-  if (strcmp(gridfile, "") !=0) { //use user supplied grid file
-    strcpy(cfg.gridfile,gridfile);
-    printf("Grid generation complete - user supplied gridfile (%s)\n",gridfile);
+  if (use_user_grid) { //use user supplied grid file
+    printf("Grid generation complete - user supplied gridfile (%s)\n",cfg.gridfile);
     } else {
        // compose the grid from the lat/lon list and that is it
       if( fileExists(cfg.x_file) && fileExists(cfg.y_file) ) { 
     
         if (ucvm_grid_gen_file_with_lists(&(cfg.dims), cfg.x_file, cfg.y_file, cfg.gridfile) != UCVM_CODE_SUCCESS) {
           fprintf(stderr, "Failed to create gridfile %s\n", cfg.gridfile);
+          return(1);
         }
         printf("Grid generation complete - user supplied x y lists\n");
         } else {

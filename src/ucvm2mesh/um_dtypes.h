@@ -36,6 +36,10 @@ typedef struct mesh_config_t
   char *z_file; /* optional */
   int user_z; /* if zlist were supplied by user */
 
+/* optinal, to hold user specified mesh filename */ 
+  char *xymesh_file; /* optional */
+   int user_xymesh;
+
   double *z_list; // internal z_list 
   int z_list_num; 
 
